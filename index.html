@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>초등 비유의 의미와 핵심 성구 점검</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#0ea5e9',
+                        accent: '#f59e0b',
+                        background: '#f8fafc',
+                        surface: '#ffffff',
+                        text: '#0f172a',
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body {
+            font-family: 'Pretendard', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        textarea {
+            transition: all 0.2s;
+            resize: none;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        .correct { border-color: #10b981 !important; background-color: #f0fdf4 !important; color: #065f46;}
+        .incorrect { border-color: #f43f5e !important; background-color: #fff1f2 !important; color: #9f1239;}
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .stamp-container { position: relative; }
+        
+        /* 채점용 동그라미(O) 및 사선(/) 스타일링 */
+        .indicator-box {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 900;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .indicator-o {
+            color: rgba(239, 68, 68, 0.9);
+            border: 3px solid rgba(239, 68, 68, 0.9);
+            border-radius: 50%;
+        }
+        .indicator-slash {
+            color: rgba(239, 68, 68, 0.9);
+            font-size: 32px;
+        }
+
+        .q-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 768px) {
+            .q-grid {
+                grid-template-columns: 1fr 2fr;
+                gap: 16px;
+            }
+        }
+
+        /* 인쇄 전용 CSS 스타일링 */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                font-size: 11pt !important;
+            }
+            header, .no-print, button, label, .sticky, #finish-btn {
+                display: none !important;
+            }
+            main {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-page-break {
+                page-break-after: auto;
+            }
+            .stamp-container {
+                border: 1px solid #cbd5e1 !important;
+                margin-bottom: 8px !important;
+                padding: 8px !important;
+                page-break-inside: avoid;
+            }
+            textarea {
+                border: 1px solid #94a3b8 !important;
+                height: auto !important;
+                background: transparent !important;
+            }
+            /* 인쇄 헤더 가시성 강제 */
+            #print-header-area {
+                display: block !important;
+            }
+            #view-results {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="app-header" class="hidden bg-indigo-600 text-white shadow-md sticky top-0 z-20 no-print">
+        <div class="container mx-auto px-3 py-2 max-w-2xl flex items-center justify-between gap-2">
+            <button onclick="app.showCover()" class="p-1.5 text-indigo-100 hover:text-white transition flex items-center bg-indigo-700/50 rounded-lg" title="표지로 돌아가기">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+            </button>
+            <div class="flex bg-indigo-700 p-1 rounded-xl flex-grow gap-1">
+                <button id="nav-tab-verse" onclick="app.switchMode('verse')" class="flex-1 text-center py-2 rounded-lg text-[13px] font-black transition-all">
+                    문항별 연습
+                </button>
+                <button id="nav-tab-exam" onclick="app.switchMode('exam')" class="flex-1 text-center py-2 rounded-lg text-[13px] font-black transition-all">
+                    시험지 모드
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-3 py-4 flex-grow flex flex-col max-w-2xl" id="main-container">
+
+        <!-- View 1: Cover Page -->
+        <div id="view-cover" class="flex flex-col flex-grow justify-center items-center py-8 fade-in no-print">
+            <div class="text-center mb-10 w-full px-2">
+                <div class="inline-block bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-black mb-3">필수 암기 과정</div>
+                <h1 class="text-3xl md:text-4xl font-black text-slate-900 leading-tight">
+                    초등 비유의 의미와<br>
+                    <span class="text-indigo-600">핵심 성구 점검</span>
+                </h1>
+                <p class="text-slate-500 mt-3 text-sm break-keep">제시된 비유 단어의 의미와 핵심 성구를 정확히 입력하세요.<br><span class="text-xs text-indigo-500 font-bold">(띄어쓰기, 문장부호, 모든 특수기호는 완전 배제하고 오직 한글과 숫자만 채점합니다.)</span></p>
+                <div class="h-1 w-12 bg-indigo-500 mx-auto mt-6 rounded-full"></div>
+            </div>
+
+            <div class="w-full space-y-4 px-2 max-w-md">
+                <button onclick="app.startMode('verse')" class="w-full bg-white hover:bg-indigo-50 border-2 border-indigo-100 hover:border-indigo-500 transition-all rounded-2xl p-5 text-left shadow-sm flex items-center justify-between group">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-indigo-100 text-indigo-600 w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl group-hover:scale-110 transition-transform">1</div>
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-base">문항별 암기 연습</h3>
+                            <p class="text-slate-500 text-xs mt-1">한 문제씩 풀며 즉시 채점 및 <b class="text-indigo-500">성구 보기</b> 지원</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-indigo-300 group-hover:text-indigo-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+
+                <button onclick="app.startMode('exam')" class="w-full bg-white hover:bg-sky-50 border-2 border-sky-100 hover:border-sky-500 transition-all rounded-2xl p-5 text-left shadow-sm flex items-center justify-between group">
+                    <div class="flex items-center gap-4">
+                        <div class="bg-sky-100 text-sky-600 w-12 h-12 rounded-2xl flex items-center justify-center font-black text-xl group-hover:scale-110 transition-transform">2</div>
+                        <div>
+                            <h3 class="font-extrabold text-slate-800 text-base">시험지 모드</h3>
+                            <p class="text-slate-500 text-xs mt-1">실전처럼 전체 문항을 한 번에 작성 후 일괄 채점</p>
+                        </div>
+                    </div>
+                    <svg class="w-5 h-5 text-sky-300 group-hover:text-sky-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- View 2: Test Interface -->
+        <div id="view-test" class="hidden flex-col flex-grow fade-in pb-16 no-print">
+            <div class="sticky top-[60px] z-10 bg-background/95 backdrop-blur-md pt-2 pb-3 mb-4 flex flex-col gap-1.5 border-b border-slate-200/60">
+                <div class="flex justify-between items-end px-1 text-xs font-extrabold">
+                    <span id="test-mode-badge" class="text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-md">연습 모드</span>
+                    <div class="text-slate-500">
+                        진행률: <span id="progress-text" class="text-indigo-600 text-sm">0</span> / <span id="total-count">0</span>
+                    </div>
+                </div>
+                <div class="bg-slate-200 rounded-full h-2 overflow-hidden">
+                    <div id="progress-bar" class="bg-indigo-500 h-2 rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="questions-container" class="space-y-4">
+                <!-- Questions injected dynamically -->
+            </div>
+
+            <div class="mt-8 flex justify-center pt-4 pb-8">
+                <button id="finish-btn" class="px-6 py-3.5 bg-indigo-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:shadow-indigo-300 transition-all flex items-center justify-center gap-2 w-full max-w-sm text-base">
+                    최종 제출 및 채점하기
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- View 3: Results -->
+        <div id="view-results" class="hidden flex-col items-center flex-grow fade-in py-4">
+            
+            <!-- 인쇄 전용 헤더 서식 (평소엔 숨김, 인쇄시에만 노출) -->
+            <div id="print-header-area" class="hidden border-2 border-slate-800 p-5 rounded-xl mb-6 w-full">
+                <h1 class="text-2xl font-black text-center text-slate-900 mb-4">초등 비유의 의미와 핵심 성구 시험지</h1>
+                <div class="grid grid-cols-3 gap-4 text-sm text-slate-700">
+                    <div><strong>제출자 이름:</strong> ____________________</div>
+                    <div><strong>제출 일자:</strong> ____________________</div>
+                    <div class="text-right"><strong>최종 획득 점수:</strong> <span class="font-bold text-rose-600 text-base" id="print-score-text">0</span> / 100점</div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm p-6 w-full border border-slate-200 print:border-none print:shadow-none print:p-0">
+                <div class="text-center mb-6 no-print">
+                    <div class="mb-3 inline-block bg-indigo-50 p-4 rounded-full text-indigo-600">
+                        <svg class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-800">수고하셨습니다!</h2>
+                    <p class="text-slate-500 mt-1 text-sm">정확한 암기를 위해 아래 제출지를 저장하고 학습 성과를 제출해 보세요.</p>
+                </div>
+                
+                <div class="bg-indigo-600 p-6 rounded-2xl text-center shadow-md mb-6 text-white print:border print:text-black print:bg-slate-50 print:shadow-none">
+                    <div class="text-sm text-indigo-100 print:text-slate-500 font-bold mb-1">최종 점수 (오답당 -1점 감점)</div>
+                    <div class="text-5xl font-black flex items-baseline justify-center gap-1">
+                        <span id="result-score" class="print:text-rose-600">100</span><span class="text-2xl font-bold text-indigo-200 print:text-slate-700">점</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-6 no-print">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center shadow-sm">
+                        <div class="text-xs text-slate-500 font-bold mb-1">총 문항</div>
+                        <div class="text-3xl font-black text-slate-700" id="result-total">0</div>
+                    </div>
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-100 text-center shadow-sm">
+                        <div class="text-xs text-emerald-600 font-bold mb-1">완벽 정답</div>
+                        <div class="text-3xl font-black text-emerald-600" id="result-correct">0</div>
+                    </div>
+                </div>
+
+                <!-- PDF 저장 및 모바일 대응 인쇄 영역 -->
+                <div class="bg-sky-50 border border-sky-100 p-5 rounded-2xl mb-6 flex flex-col gap-3 items-center no-print text-center">
+                    <h4 class="font-extrabold text-sky-800 text-base">📄 실전 제출 및 기록 보관용 PDF 다운로드</h4>
+                    <p class="text-xs text-sky-600 leading-relaxed max-w-md">아래 버튼을 누르고 목적지 설정에서 <b class="text-sky-800">"PDF로 저장"</b> 또는 <b class="text-sky-800">"PDF 파일로 다운로드"</b>를 선택하면, 이름 기입 서식이 적용된 이쁜 제출용 시험지 문서가 생성됩니다.</p>
+                    
+                    <button onclick="window.print()" class="w-full max-w-sm py-3 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl shadow-lg shadow-sky-100 transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        PDF 시험지 저장 / 인쇄하기
+                    </button>
+
+                    <div class="text-[10px] text-slate-400 mt-1 max-w-sm text-left list-disc list-inside bg-white p-3 rounded-lg border border-slate-200 leading-normal">
+                        <span class="font-bold text-slate-600">📱 모바일 저장 방법:</span><br>
+                        - <b>아이폰:</b> 프린트 화면에서 하단 공유 버튼 클릭 후 '파일에 저장' 선택<br>
+                        - <b>안드로이드:</b> 프린터 선택 상자에서 'PDF 파일로 저장' 선택 후 저장 버튼 클릭
+                    </div>
+                </div>
+
+                <div class="text-left mt-8">
+                    <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3 mb-4 no-print">
+                        <h3 class="text-base font-black text-slate-800">문항별 상세 피드백 및 채점부</h3>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="show-only-failed-toggle" class="sr-only peer" onchange="app.toggleResultFilter()">
+                            <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+                            <span class="ml-2 text-xs font-bold text-slate-600">오답만 보기</span>
+                        </label>
+                    </div>
+                    
+                    <div id="review-list" class="space-y-4">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bible Verse Modal -->
+    <div id="verse-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center opacity-0 transition-opacity duration-200 p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200 flex flex-col max-h-[80vh]" id="verse-modal-content">
+            <div class="bg-indigo-600 px-4 py-3 flex justify-between items-center text-white">
+                <h3 class="font-black text-base flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    관련 성구 보기
+                </h3>
+                <button onclick="app.hideVerseModal()" class="text-indigo-200 hover:text-white p-1 rounded-md transition-colors">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto bg-slate-50 space-y-4" id="verse-modal-body">
+                <!-- Verses injected here -->
+            </div>
+            <div class="p-3 border-t bg-white flex justify-end">
+                <button onclick="app.hideVerseModal()" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-sm transition">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center opacity-0 transition-opacity duration-200 p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm transform scale-95 transition-transform duration-200 text-center" id="confirm-modal-content">
+            <div class="w-12 h-12 bg-amber-100 text-amber-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            </div>
+            <h3 class="text-lg font-black text-slate-800 mb-2">제출 확인</h3>
+            <p id="confirm-modal-body" class="text-sm text-slate-500 mb-6 break-keep">아직 미완성된 항목이 존재합니다. 채점을 진행할까요?</p>
+            <div class="flex gap-2 justify-center">
+                <button id="confirm-cancel-btn" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-sm transition">취소</button>
+                <button id="confirm-ok-btn" class="flex-1 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-sm transition shadow-sm">제출하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Message -->
+    <div id="msg-box" class="fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-slate-800/90 backdrop-blur text-white px-5 py-3 rounded-xl shadow-xl z-50 flex items-center transition-all duration-300 opacity-0 translate-y-4 pointer-events-none border border-slate-700">
+        <span id="msg-box-text" class="text-sm font-bold tracking-wide">알림 메시지</span>
+    </div>
+
+    <script>
+        // 초등 비유 핵심 성구 데이터 및 성경 원문 매핑 (총 65개 문항으로 '설교 말씀/노래' 완전 통합)
+        const quizData = [
+            { id: 1, group: 1, word: "비유(비사)", ans: "실체 출현 전, 이를 감추시기 위해 비슷한 것으로 빗댄 것 (시 78:2)", refs: ["시 78:2"] },
+            { id: 2, group: 1, word: "씨", ans: "말씀 (눅 8:11, 벧전 1:23) ※ 사단의 씨: 비진리 (요 8:44, 마 13:25)", refs: ["눅 8:11", "벧전 1:23", "요 8:44", "마 13:25"] },
+            { id: 3, group: 1, word: "밭", ans: "사람의 마음 (눅 8:15, 고전 3:9), 세상 (마 13:38) [마 13:24의 제밭: 예수교회 세상]", refs: ["눅 8:15", "고전 3:9", "마 13:38", "마 13:24"] },
+            { id: 4, group: 2, word: "나무", ans: "말씀의 씨로 거듭난 속사람(목자) (요 15:1)", refs: ["요 15:1"] },
+            { id: 5, group: 2, word: "가지", ans: "제자(요 15:5)", refs: ["요 15:5"] },
+            { id: 6, group: 2, word: "잎사귀", ans: "전도자 (겔 47:12, 계 22:2)", refs: ["겔 47:12", "계 22:2"] },
+            { id: 7, group: 2, word: "열매", ans: "말씀, 말씀으로 맺은 성도 (약 1:18, 계 14:4)", refs: ["약 1:18", "계 14:4"] },
+            { id: 8, group: 2, word: "새", ans: "영(마 3:16, 계 19:17) ※ 사단의 새: 악령 (단 4:21, 계 18:2)", refs: ["마 3:16", "계 19:17", "단 4:21", "계 18:2"] },
+            { id: 9, group: 3, word: "양식", ans: "말씀 (요 6:27, 사 55:1~2, 암 8:11) ※ 사단의 양식: 비진리 (잠 4:17, 말 1:7, 사 28:7~8)", refs: ["요 6:27", "사 55:1~2", "암 8:11", "잠 4:17", "말 1:7", "사 28:7~8"] },
+            { id: 10, group: 3, word: "누룩", ans: "교훈(마 13:33) ※ 사단의 누룩: 사단의 교훈 (마 16:6~12) [부풀게 된 것: 변화된 믿음]", refs: ["마 13:33", "마 16:6~12"] },
+            { id: 11, group: 3, word: "그릇", ans: "사람, 교회(행 9:15, 마 13:47~48)", refs: ["행 9:15", "마 13:47~48"] },
+            { id: 12, group: 4, word: "저울", ans: "말씀 (잠 24:12) ※ 사단의 저울: 사단의 말(비진리) (잠 11:1)", refs: ["잠 24:12", "잠 11:1"] },
+            { id: 13, group: 4, word: "지팡이", ans: "말씀과 사람 (사 11:4, 시 89:32)", refs: ["사 11:4", "시 89:32"] },
+            { id: 14, group: 4, word: "철장", ans: "다스리는 교권(시 2:6~9, 계 2:26~27)", refs: ["시 2:6~9", "계 2:26~27"] },
+            { id: 15, group: 4, word: "불", ans: "말씀 (렘 5:14, 렘 23:29)", refs: ["렘 5:14", "렘 23:29"] },
+            { id: 16, group: 5, word: "향로/향/향연", ans: "사람 (계 8:3) / 성도의 기도 (계 5:8) / 기도 상달 (계 8:3~4)", refs: ["계 8:3", "계 5:8", "계 8:3~4"] },
+            { id: 17, group: 5, word: "가마", ans: "교회 (슥 14:20~21)", refs: ["슥 14:20~21"] },
+            { id: 18, group: 5, word: "빛/어두움", ans: "생명의 말씀 (요 1:1~5, 살전 5:1~6) / 말씀이 없는 무지 (요 12:35)", refs: ["요 1:1~5", "살전 5:1~6", "요 12:35"] },
+            { id: 19, group: 5, word: "등대(촛대)·눈", ans: "영과 사명자(계 4:5, 계 5:6)", refs: ["계 4:5", "계 5:6"] },
+            { id: 20, group: 6, word: "소경", ans: "말움을 보아도 깨닫지 못하는 자(계 3:17~18, 사 42:18~20)", refs: ["계 3:17~18", "사 42:18~20"] },
+            { id: 21, group: 6, word: "귀머거리", ans: "말씀을 들어도 깨닫지 못하는 자(사 42:18~20)", refs: ["사 42:18~20"] },
+            { id: 22, group: 6, word: "옷/예복", ans: "마음, 행실, 교리 (계 22:14, 계 19:13) / 옳은 행실 (계 19:8) ※ 음녀의 옷: 거짓 교리 (계 17:4)", refs: ["계 22:14", "계 19:13", "계 19:8", "계 17:4"] },
+            { id: 23, group: 6, word: "보물", ans: "말씀 (잠 16:16)", refs: ["잠 16:16"] },
+            { id: 24, group: 7, word: "부자", ans: "말씀(지식)이 많은 사람 (계 3:17~18)", refs: ["계 3:17~18"] },
+            { id: 25, group: 7, word: "물", ans: "말씀 (신 32:2, 요 15:3)", refs: ["신 32:2", "요 15:3"] },
+            { id: 26, group: 8, word: "샘", ans: "목자와 성전(교회) (슥 13:1, 계 7:17)", refs: ["슥 13:1", "계 7:17"] },
+            { id: 27, group: 8, word: "강", ans: "제자와 전도자의 마음 (요 7:37~38, 계 22:1~2)", refs: ["요 7:37~38", "계 22:1~2"] },
+            { id: 28, group: 8, word: "바다", ans: "세상 (단 7:3, 단 7:17)", refs: ["단 7:3", "단 7:17"] },
+            { id: 29, group: 9, word: "어부/그물/고기", ans: "목자(전도자) / 말씀 / 사람 (마 13:47-50, 마 4:18~20)", refs: ["마 13:47-50", "마 4:18~20"] },
+            { id: 30, group: 9, word: "배", ans: "교회와 같은 조직체 (계 8:8~9, 계 18:17-19)", refs: ["계 8:8~9", "계 18:17-19"] },
+            { id: 31, group: 9, word: "짐승", ans: "거짓 목자(시 49:20) [예언서의 짐승: 세 종류의 사람 (배도자, 멸망자, 구원자와 소속 사람)]", refs: ["시 49:20"] },
+            { id: 32, group: 10, word: "머리", ans: "우두머리(목자) (사 29:10, 엡 4:15)", refs: ["사 29:10", "엡 4:15"] },
+            { id: 33, group: 10, word: "뿔", ans: "머리에 속해서 싸우는 권세자(장로) (계 5:6, 계 17:12)", refs: ["계 5:6", "계 17:12"] },
+            { id: 34, group: 10, word: "꼬리", ans: "거짓 선지자 (사 9:15)", refs: ["사 9:15"] },
+            { id: 35, group: 11, word: "어린 양", ans: "예수님 (요 1:29)", refs: ["요 1:29"] },
+            { id: 36, group: 11, word: "어린 양의 피와 살", ans: "예수님의 생명의 말씀 (요 6:51~58)", refs: ["요 6:51~58"] },
+            { id: 37, group: 11, word: "새 포도주", ans: "새 계시 말씀 (사 25:6~8, 눅 5:37~38, 계 6:6) ※ 사단의 포도주: 거짓 교리 (신 32:32~33)", refs: ["사 25:6~8", "눅 5:37~38", "계 6:6", "신 32:32~33"] },
+            { id: 38, group: 12, word: "새 부대", ans: "새 목자와 제자들 (눅 5:37~39, 행 9:15)", refs: ["눅 5:37~39", "행 9:15"] },
+            { id: 39, group: 12, word: "감람유", ans: "증인의 증거의 말씀 (슥 4:11~14, 계 11:3~4)", refs: ["슥 4:11~14", "계 11:3~4"] },
+            { id: 40, group: 12, word: "산", ans: "교회, 성전 (사 2:2~3, 계 14:1~3) [세 종류: 배도의 산, 멸망의 산, 구원의 산]", refs: ["사 2:2~3", "계 14:1~3"] },
+            { id: 41, group: 13, word: "돌", ans: "심판의 말씀, 심판권을 받은 목자 (마 21:42~46, 벧전 2:4~8)", refs: ["마 21:42~46", "벧전 2:4~8"] },
+            { id: 42, group: 13, word: "우상", ans: "거짓 스승(목자) (합 2:18)", refs: ["합 2:18"] },
+            { id: 43, group: 13, word: "인(표)", ans: "하나님의 말씀(요 1:1, 요 3:31~34) ※ 사단의 인(표): 비진리의 말 (딤전 4:1~2)", refs: ["요 1:1", "요 3:31~34", "딤전 4:1~2"] },
+            { id: 44, group: 13, word: "나팔 소리", ans: "알리는 말씀 (사 58:1, 사 18:3) [나팔수: 영(계 8:2) / 나팔: 사람 (계 8:2)]", refs: ["사 58:1", "사 18:3", "계 8:2"] },
+            { id: 45, group: 14, word: "노래", ans: "설교 말씀 [모세의 노래: 구약 성경의 말씀 / 어린양의 노래: 신약 성경의 말씀 / 새 노래: 계시록이 성취된 실상의 말씀 (계 14:3)]", refs: ["계 14:3"] },
+            { id: 46, group: 15, word: "네 생물", ans: "네 천사장(계 4:6~8)", refs: ["계 4:6~8"] },
+            { id: 47, group: 15, word: "바람", ans: "천사와 심판 (단 7:2, 히 1:7, 계 6:12~13) [바람이 분다: 천사를 통한 심판 / 바람을 붙잡는다: 천사를 통한 심판 중지]", refs: ["단 7:2", "히 1:7", "계 6:12~13"] },
+            { id: 48, group: 15, word: "생기", ans: "생명의 말씀 (창 2:7, 요 6:63)", refs: ["창 2:7", "요 6:63"] },
+            { id: 49, group: 15, word: "죽음", ans: "생명의 말씀이 없는 상태 (겔 18:4)", refs: ["겔 18:4"] },
+            { id: 50, group: 16, word: "무덤", ans: "비진리의 조직체 (마 23:27~28)", refs: ["마 23:27~28"] },
+            { id: 51, group: 16, word: "부활", ans: "생명의 말씀으로 다시 산 것(요 5:24~29)", refs: ["요 5:24~29"] },
+            { id: 52, group: 16, word: "신랑", ans: "영(호 2:19~20)", refs: ["호 2:19~20"] },
+            { id: 53, group: 16, word: "신부", ans: "육(호 2:19~20) [예수님의 아내(신부) (계 19:7-9, 계 22:16-17)]", refs: ["호 2:19~20", "계 19:7-9", "계 22:16-17"] },
+            { id: 54, group: 17, word: "과부", ans: "배도한 목자 (애 5:3)", refs: ["애 5:3"] },
+            { id: 55, group: 17, word: "고아", ans: "배도한 목자 소속 교인(애 5:3)", refs: ["애 5:3"] },
+            { id: 56, group: 17, word: "예루살렘", ans: "선민의 교단 (마 24:1~2, 눅 21:20~21) [(육계) 새 예루살렘 (렘 3:17, 슥 8:3)]", refs: ["마 24:1~2", "눅 21:20~21", "렘 3:17", "슥 8:3"] },
+            { id: 57, group: 18, word: "바벨론", ans: "이방 귀신의 교단 (계 17:5, 계 18:2~4)", refs: ["계 17:5", "계 18:2~4"] },
+            { id: 58, group: 18, word: "전쟁", ans: "교리 싸움 (마 24:7~8, 엡 6:12)", refs: ["마 24:7~8", "엡 6:12"] },
+            { id: 59, group: 18, word: "병기(兵器)", ans: "증거의 말 (계 12:11, 엡 6:17)", refs: ["계 12:11", "엡 6:17"] },
+            { id: 60, group: 18, word: "하늘", ans: "선민의 장막 (창 37:9-11, 계 13:6) [새 하늘 (계 15:5, 계 21:1)]", refs: ["창 37:9-11", "계 13:6", "계 15:5", "계 21:1"] },
+            { id: 61, group: 19, word: "땅", ans: "백성(성도) (계 13:3) [사 1:2의 하늘과 땅: 영들과 육체]", refs: ["계 13:3", "사 1:2"] },
+            { id: 62, group: 19, word: "해·달·별", ans: "목자·전도자·성도 (창 37:9~11, 마 24:29, 계 6:12~13)", refs: ["창 37:9~11", "마 24:29", "계 6:12~13"] },
+            { id: 63, group: 20, word: "이스라엘", ans: "이긴 자, 선민 (창 32:28, 요 16:33, 계 2~3장)", refs: ["창 32:28", "요 16:33", "계 2", "계 3"] },
+            { id: 64, group: 21, word: "천국", ans: "① 영계의 천국(계 4:1~8, 계 21:2, 10) ② 먼저 택한 선민의 장막 천국(계 13:6) ③ 재창조된 인 맞은 12지파 (계 7장, 계 14장)", refs: ["계 4:1~8", "계 21:2", "계 13:6", "계 7", "계 14"] },
+            { id: 65, group: 21, word: "열쇠", ans: "비밀을 아는 지혜 (눅 11:52, 계 1:18)", refs: ["눅 11:52", "계 1:18"] }
+        ];
+
+        // 개역한글 성경 원문 완비 데이터베이스
+        const bibleDB = {
+            "시 78:2": "내가 입을 열고 비유를 베풀어서 옛 비밀한 말을 발표하리니",
+            "눅 8:11": "이 비유는 이러하니라 씨는 하나님의 말씀이요",
+            "벧전 1:23": "너희가 거듭난 것이 썩어질 씨로 된 것이 아니요 썩지 아니할 씨로 된 것이니 하나님의 살아 있고 항상 있는 말씀으로 되었느니라",
+            "요 8:44": "너희는 너희 아비 마귀에게서 났으니 너희 아비의 욕심을 너희도 행하고자 하느니라 저는 처음부터 살인한 자요 진리가 그 속에 없으므로 진리에 서지 못하고 거짓을 말할 때마다 제 것으로 말하나니 이는 저가 거짓말장이요 거짓의 아비가 되었음이니라",
+            "마 13:25": "사람들이 잘 때에 그 원수가 와서 곡식 가운데 가라지를 덧뿌리고 갔더니",
+            "눅 8:15": "좋은 땅에 있다는 것은 착하고 좋은 마음으로 말씀을 듣고 지키어 인내로 결실하는 자니라",
+            "고전 3:9": "우리는 하나님의 동역자들이요 너희는 하나님의 밭이요 하나님의 집이니라",
+            "마 13:38": "밭은 세상이요 좋은 씨는 천국의 아들들이요 가라지는 악한 자의 아들들이요",
+            "마 13:24": "예수께서 그들 앞에 또 비유를 베풀어 가라사대 천국은 좋은 씨를 제 밭에 뿌린 사람과 같으니",
+            "요 15:1": "내가 참 포도나무요 내 아버지는 그 농부라",
+            "요 15:5": "나는 포도나무요 너희는 가지니 저가 내 안에, 내가 저 안에 있으면 이 사람은 과실을 많이 맺나니 나를 떠나서는 너희가 아무것도 할 수 없음이라",
+            "겔 47:12": "강 좌우 가에는 각종 먹을 실과나무가 자라서 그 잎이 시들지 아니하며 실과가 끊치지 아니하고 달마다 새 실과를 맺으리니 그 물이 성소를 통하여 나옴이라 그 실과는 먹을 만하고 그 잎사귀는 약 재료가 되리라",
+            "계 22:2": "길 가운데로 흐르더라 강 좌우에 생명 나무가 있어 열 두가지 실과를 맺히되 달마다 그 실과를 맺히고 그 나무 잎사귀들은 만국을 소성하기 위하여 있더라",
+            "약 1:18": "그가 그 조물 중에 우리로 한 첫 열매가 되게 하시려고 자기의 뜻을 좇아 진리의 말씀으로 우리를 낳으셨느니라",
+            "계 14:4": "이 사람들은 여자로 더불어 더럽히지 아니하고 정절이 있는 자라 어린 양이 어디로 인도하든지 따라가는 자며 사람 가운데서 구속을 받아 처음 익은 열매로 하나님과 어린 양에게 속한 자들이니",
+            "마 3:16": "예수께서 세례를 받으시고 곧 물에서 올라오실쌔 하늘이 열리고 하나님의 성령이 비둘기 같이 내려 자기 위에 임하심을 보시더니",
+            "계 19:17": "또 내가 보니 한 천사가 해에 서서 공중에 나는 모든 새를 향하여 큰 음성으로 외쳐 가로되 와서 하나님의 큰 잔치에 모여",
+            "단 4:21": "그 잎사귀는 아름답고 그 열매는 많아서 만민의 식물이 될만하고 들짐승은 그 아래 거하며 공중에 나는 새는 그 가지에 깃들이더라 하시오니",
+            "계 18:2": "힘센 음성으로 외쳐 가로되 무너졌도다 무너졌도다 큰 성 바벨론이여 귀신의 처소와 각종 더러운 영의 모이는 곳과 각종 더럽고 가증하고 새의 모이는 곳이 되었도다",
+            "요 6:27": "썩는 양식을 위하여 일하지 말고 영생하도록 있는 양식을 위하여 하라 이 양식은 인자가 너희에게 주리니 인자는 아버지 하나님의 인치신 자니라",
+            "사 55:1~2": "너희 목마른 자들아 물로 나아오라 돈 없는 자도 오라 너희는 와서 사 먹되 돈 없이 값 없이 와서 포도주와 젖을 사라 너희가 어찌하여 양식 아닌 것을 위하여 은을 달아 주며 배부르게 못할 것을 위하여 수고하느냐 나를 청종하라 그리하면 너희가 좋은 것을 먹을 것이며 너희 마음이 기름진 것으로 즐거움을 얻으리라",
+            "암 8:11": "주 여호와께서 가라사대 보라 날이 이를찌라 내가 기근을 땅에 보내리니 양식이 없어 주림이 아니며 물이 없어 갈함이 아니요 여호와의 말씀을 듣지 못한 기갈이라",
+            "잠 4:17": "불의의 양식을 먹으며 강포의 술을 마심이니라",
+            "말 1:7": "너희가 더러운 떡을 나의 단에 드리고도 말하기를 우리가 어떻게 주를 더럽게 하였나이까 하는도다 이는 너희가 여호와의 상은 경멸히 여길 것이라 말함을 인함이니라",
+            "사 28:7~8": "이 유다 사람들도 포도주로 인하여 옆걸음 치며 독주로 인하여 비틀거리며 제사장과 선지자도 독주로 인하여 옆걸음 치며 포도주에 빠지며 독주로 인하여 비틀거리며 이상을 그릇 풀며 재판할 때에 실수하나니 모든 상에는 토한 것, 더러운 것이 가득하고 깨끗한 곳이 없도다",
+            "마 13:33": "또 비유로 말씀하시되 천국은 마치 여자가 가루 서말 속에 갖다 넣어 전부 부풀게 한 누룩과 같으니라",
+            "마 16:6~12": "예수께서 이르시되 삼가 바리새인과 사두개인들의 누룩을 주의하라 하신대... 그제야 제자들이 떡의 누룩이 아니요 바리새인과 사두개인들의 교훈을 삼가라고 말씀하신 줄을 깨달으니라",
+            "행 9:15": "주께서 가라사대 가라 이 사람은 내 이름을 이방인과 임금들과 이스라엘 자손들 앞에 전하기 위하여 택한 나의 그릇이라",
+            "마 13:47~48": "또 천국은 마치 바다에 치고 각종 물고기를 모는 그물과 같으니 그물에 가득하매 물 가로 끌어 내고 앉아서 좋은 것은 그릇에 담고 못된 것은 내어 버리느니라",
+            "잠 24:12": "네가 말하기를 나는 그것을 알지 못하였노라 할찌라도 마음을 저울질 하시는 이가 어찌 통찰하지 못하시겠으며 네 영혼을 지키시는 이가 어찌 알지 못하시겠느냐 그가 각 사람의 행위대로 보응하시리라",
+            "잠 11:1": "속이는 저울은 여호와께서 미워하시나 공평한 추는 그가 기뻐하시느니라",
+            "사 11:4": "공의로 빈핍한 자를 심판하며 정직으로 세상의 겸손한 자를 판단할 것이며 그 입의 막대기로 세상을 치며 입술의 기운으로 악인을 죽일 것이며",
+            "시 89:32": "내가 지팡이로 저희 범과를 다스리며 채찍으로 저희 죄악을 징책하리로다",
+            "시 2:6~9": "내가 나의 왕을 내 거룩한 산 시온에 세웠다 하시리로다 내가 영을 전하노라 여호와께서 내게 이르시되 너는 내 아들이라 오늘날 내가 너를 낳았도다 내게 구하라 내가 열방을 유업으로 주리니 네 소유가 땅 끝까지 이르리로다 네가 철장으로 저희를 깨뜨림이여 질그릇 같이 부수리라 하시도다",
+            "계 2:26~27": "이기는 자와 끝까지 내 일을 지키는 그에게 만국을 다스리는 권세를 주리니 그가 철장을 가지고 저희를 다스려 질그릇 깨뜨리는 것과 같이 하리라 나도 내 아버지께 받은 것이 그러하니라",
+            "렘 5:14": "그러므로 만군의 하나님 여호와가 이같이 말하노라 그들이 이 말을 하였은즉 볼찌어다 내가 네 입에 있는 나의 말로 불이 되게 하고 이 백성으로 나무가 되게 하리니 그 불이 그들을 사르리라",
+            "렘 23:29": "나 여호와가 말하노라 내 말이 불같지 아니하냐 반석을 쳐서 부스러뜨리는 방망이 같지 아니하냐",
+            "계 8:3": "또 다른 천사가 와서 제단 곁에 서서 금 향로를 가지고 많은 향을 받았으니 이는 모든 성도의 기도들과 합하여 보좌 앞 금 단에 드리고자 함이라",
+            "계 5:8": "책을 취하시매 네 생물과 이십 사 장로들이 어린 양 앞에 엎드려 각각 거문고와 향이 가득한 금 대접을 가졌으니 이 향은 성도의 기도들이라",
+            "계 8:3~4": "또 다른 천사가 와서 제단 곁에 서서 금 향로를 가지고 많은 향을 받았으니 이는 모든 성도의 기도들과 합하여 보좌 앞 금 단에 드리고자 함이라 향연이 성도의 기도와 함께 천사의 손으로부터 하나님 앞으로 올라가는지라",
+            "슥 14:20~21": "그 날에는 말 방울에까지 여호와께 성결이라 기록될 것이라 여호와의 전에 있는 모든 솥이 제단 앞 주발과 다름이 없을 것이니 예루살렘과 유다의 모든 솥이 만군의 여호와의 성물이 될 것인즉 제사 드리는 자가 와서 이 솥을 취하여 그 가운데 고기를 삶으리라",
+            "요 1:1~5": "태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라... 그 안에 생명이 있었으니 이 생명은 사람들의 빛이라 빛이 어두움에 비취되 어두움이 깨닫지 못하더라",
+            "살전 5:1~6": "형제들아 때와 시기에 관하여는 너희에게 쓸 것이 없음은 주의 날이 밤에 도적 같이 이를 줄을 너희 자신이 자세히 앎이라... 그러므로 우리는 다른 이들과 같이 자지 말고 오직 깨어 근신할찌라",
+            "요 12:35": "예수께서 가라사대 아직 잠시 동안 빛이 너희 중에 있으니 빛이 있을 동안에 다녀 어두움에 붙잡히지 않게 하라 어두움에 다니는 자는 그 가는 곳을 알지 못하느니라",
+            "계 4:5": "보좌로부터 번개와 음성과 뇌성이 나고 보좌 앞에 일곱 등불 켠 것이 있으니 이는 하나님의 일곱 영이라",
+            "계 5:6": "내가 또 보니 보좌와 네 생물과 장로들 사이에 어린 양이 섰는데 일찌기 죽임을 당한것 같더라 일곱 뿔과 일곱 눈이 있으니 이 눈은 온 땅에 보내심을 입은 하나님의 일곱 영이더라",
+            "계 3:17~18": "네가 말하기를 나는 부자라 부요하여 부족한 것이 없다 하나 네 곤고한 것과 가련한 것과 가난한 것과 눈 먼 것과 벌거벗은 것을 알지 못하도다 내가 너를 권하노니 내게서 불로 연단한 금을 사서 부요하게 하고 흰 옷을 사서 입어 벌거벗은 수치를 보이지 않게 하고 안약을 사서 눈에 발라 보게 하라",
+            "사 42:18~20": "너희 귀머거리들아 들으라 너희 소경들아 밝히 보라 소경이 누구냐 내 종이 아니냐 누가 나의 보내는 내 사자 같이 귀머거리겠느냐... 네가 많은 것을 볼찌라도 유의치 아니하며 귀는 밝을찌라도 듣지 아니하는도다",
+            "계 22:14": "그 두루마기를 빠는 자들은 복이 있으니 이는 저희가 생명 나무에 나아가며 문들을 통하여 성에 들어갈 권세를 얻으려 함이로다",
+            "계 19:13": "또 그가 피 뿌린 옷을 입었는데 그 이름은 하나님의 말씀이라 칭하더라",
+            "계 19:8": "그에게 허락하사 빛나고 깨끗한 세마포를 입게 하셨은즉 이 세마포는 성도들의 옳은 행실이로다 하더라",
+            "계 17:4": "그 여자는 자주 빛과 붉은 빛 옷을 입고 금과 보석과 진주로 꾸미고 손에 금잔을 가졌는데 가증한 물건과 그의 음행의 더러운 것들이 가득하더라",
+            "잠 16:16": "지혜를 얻는 것이 금을 얻는 것보다 얼마나 나은고 명철을 얻는 것이 은을 얻는 것보다 더욱 나으니라",
+            "신 32:2": "나의 교훈은 내리는 비요 나의 말은 맺히는 이슬이요 연한 풀 위에 가는 비요 채소 위에 단 비로다",
+            "요 15:3": "너희는 내가 일러준 말로 이미 깨끗하였으니",
+            "슥 13:1": "그 날에 죄와 더러움을 씻는 샘이 다윗의 족속과 예루살렘 거민을 위하여 열리리라",
+            "계 7:17": "이는 보좌 가운데 계신 어린 양이 저희의 목자가 되사 생명수 샘으로 인도하시고 하나님께서 저희 눈에서 모든 눈물을 씻어 주실 것임이러라",
+            "요 7:37~38": "명절 끝날 곧 큰날에 예수께서 서서 외쳐 가라사대 누구든지 목마르거든 내게로 와서 마시라 나를 믿는 자는 성경에 이름과 같이 그 배에서 생수의 강이 흘러나리라 하시니",
+            "계 22:1~2": "또 저가 수정 같이 맑은 생명수의 강을 내게 보이니 하나님과 및 어린 양의 보좌로부터 나서 길 가운데로 흐르더라 강 좌우에 생명 나무가 있어 열 두가지 실과를 맺히되...",
+            "단 7:3": "큰 짐승 넷이 바다에서 나왔는데 그 모양이 각각 다르니",
+            "단 7:17": "그 네 큰 짐승은 네 왕이라 세상에 일어날 것이로되",
+            "마 13:47-50": "또 천국은 마치 바다에 치고 각종 물고기를 모는 그물과 같으니 그물에 가득하매 물 가로 끌어 내고 앉아서 좋은 것은 그릇에 담고 못된 것은 내어 버리느니라...",
+            "마 4:18~20": "갈릴리 해변에 다니시다가 두 형제 곧 베드로라 하는 시몬과 그 형제 안드레가 바다에 그물 던지는 것을 보시니 저희는 어부라 말씀하시되 나를 따라 오너라 내가 너희로 사람을 낚는 어부가 되게 하리라 하시니",
+            "계 8:8~9": "둘째 천사가 나팔을 부니 불붙는 큰 산과 같은 것이 바다에 던지우매 바다의 삼분의 일이 피가 되고 바다 가운데 생명 가진 피조물들의 삼분의 일이 죽고 배들의 삼분의 일이 깨어지더라",
+            "계 18:17-19": "그러한 부가 일시간에 망하였도다 각 선장과 각처를 다니는 선객들과 선인들과 바다에서 일하는 자들이 멀리 서서 그 불붙는 연기를 보고 외쳐 가로되... 이 큰 성이여 바다에서 배 부리는 모든 자들이 너의 보배로운 상품을 인하여 치부하였더니 일시간에 망하였도다",
+            "시 49:20": "존귀에 처하나 깨닫지 못하는 사람은 멸망하는 짐승 같도다",
+            "사 29:10": "대저 여호와께서 깊이 잠들게 하는 신을 너희에게 부어주사 너희의 눈을 감기셨음이니 눈은 선지자요 너희를 덮으셨음이니 머리는 선견자라",
+            "엡 4:15": "오직 사랑 안에서 참된 것을 하여 범사에 그에게까지 자랄찌라 그는 머리니 곧 그리스도라",
+            "계 17:12": "네가 보던 열 뿔은 열 왕이니 아직 나라를 얻지 못하였으나 다만 짐승으로 더불어 임금처럼 권세를 일시 동안 받으리라",
+            "사 9:15": "머리는 곧 장로와 존귀한 자요 꼬리는 곧 거짓말을 가르치는 선지자라",
+            "요 1:29": "이튿날 요한이 예수께서 자기에게 나아오심을 보고 가로되 보라 세상 죄를 지고 가는 하나님의 어린 양이로다",
+            "요 6:51~58": "나는 하늘로서 내려온 산 떡이니 사람이 이 떡을 먹으면 영생하리라 나의 줄 떡은 곧 세상의 생명을 위한 내 살이로라 하시니라... 이 떡을 먹는 자는 영원히 살리라",
+            "사 25:6~8": "만군의 여호와께서 이 산에서 만민을 위하여 기름진 것과 오래 저장하였던 포도주로 연회를 베푸시리니... 사망을 영원히 멸하실 것이라 주 여호와께서 모든 얼굴에서 눈물을 씻기시며",
+            "눅 5:37~38": "새 포도주를 낡은 가죽 부대에 넣는 자가 없나니 만일 그렇게 하면 새 포도주가 부대를 터뜨려 포도주가 쏟아지고 부대도 버리게 되리라 새 포도주는 새 부대에 넣어야 할것이니라",
+            "계 6:6": "내가 네 생물 사이로서 나는 듯하는 음성을 들으니 가로되 한 데나리온에 밀 한 되요 한 데나리온에 보리 석 되로다 또 감람유와 포도주는 해치 말라 하더라",
+            "신 32:32~33": "그들의 포도나무는 소돔의 포도나무요 고모라의 밭의 소산이라 그들의 포도는 쓸개포도니 그 송이는 쓰며 그들의 포도주는 뱀의 독이요 독사의 악독이라",
+            "눅 5:37~39": "새 포도주를 낡은 가죽 부대에 넣는 자가 없나니... 묵은 포도주를 마시고 새 것을 원하는 자가 없나니 이는 묵은 것이 좋다 함이니라",
+            "슥 4:11~14": "내가 그에게 묻자오되 등대 좌우의 두 감람나무는 무슨 뜻이니이까 하고... 가로되 이는 기름 발리운 자 둘이니 온 세상의 주 앞에 모셔 섰는 자니라",
+            "계 11:3~4": "내가 나의 두 증인에게 권세를 주리니 저희가 굵은 베옷을 입고 일천 이백 육십 일을 예언하리라 이는 이 땅의 주 앞에 섰는 두 감람나무와 두 촛대니",
+            "사 2:2~3": "말일에 여호와의 전의 산이 모든 산 꼭대기에 굳게 설 것이요 모든 작은 산 위에 뛰어나리니... 이는 율법이 시온에서부터 나올 것이요 여호와의 말씀이 예루살렘에서부터 나올 것임이니라",
+            "계 14:1~3": "또 내가 보니 보라 어린 양이 시온산에 섰고 그와 함께 십 사만 사천이 섰는데... 저희가 보좌 앞과 네 생물과 장로들 앞에서 새 노래를 부르니 땅에서 구속함을 얻은 십 사만 사천인 밖에는 능히 이 노래를 배울 자가 없더라",
+            "마 21:42~46": "예수께서 가라사대 너희가 성경에 건축자들의 버린 돌이 모퉁이의 머릿돌이 되었나니... 이 돌 위에 떨어지는 자는 깨어지겠고 이 돌이 사람 위에 떨어지면 저를 가루로 만들어 흩으리라 하시니",
+            "벧전 2:4~8": "사람에게는 버린 바가 되었으나 하나님께는 택하심을 입은 보배로운 산 돌이신 예수에게 나아와... 또한 부딪히는 돌과 거치는 반석이 되었다 하니라 저희가 말씀을 순종치 아니하므로 넘어지나니",
+            "합 2:18": "새긴 우상은 그 새겨 만든 자에게 무엇이 유익하겠느냐 부어 만든 우상은 거짓 스승이라 만든 자가 이 말하지 못하는 우상을 의지하니 무엇이 유익하겠느냐",
+            "요 1:1": "태초에 말씀이 계시니라 이 말씀이 하나님과 함께 계셨으니 이 말씀은 곧 하나님이시니라",
+            "요 3:31~34": "위로부터 오시는 이는 만물 위에 계시고 땅에서 난 이는 땅에 속하여 땅에 속한 것을 말하느니라 하늘로서 오시는 이는 만물 위에 계시나니... 하나님의 보내신 이는 하나님의 말씀을 하나니 이는 하나님이 성령을 한량 없이 주심이니라",
+            "딤전 4:1~2": "그러나 성령이 밝히 말씀하시기를 후일에 어떤 사람들이 믿음에서 떠나 미혹케 하는 영과 귀신의 가르침을 좇으리라 하셨으니 자기 양심이 화인 맞아서 외식함으로 거짓말하는 자들이라",
+            "사 58:1": "크게 부르라 아끼지 말라 네 목소리를 나팔 같이 날려 내 백성에게 그 허물을, 야곱 집에 그 죄를 고하라",
+            "사 18:3": "세상의 모든 거민, 지상에 거하는 너희여 산들 위에 기호를 세우거든 너희는 보고 나팔을 불거든 너희는 들을찌니라",
+            "계 8:2": "내가 보매 하나님 앞에 시위한 일곱 천사가 있어 일곱 나팔을 받았더라",
+            "신 31:19": "그러므로 이제 너희는 이 노래를 써서 이스라엘 자손들에게 가르쳐서 그들의 입으로 부르게 하여 이 노래로 나를 위하여 이스라엘 자손들에게 증거가 되게 하라",
+            "계 14:3": "저희가 보좌 앞과 네 생물과 장로들 앞에서 새 노래를 부르니 땅에서 구속함을 얻은 십 사만 사천인 밖에는 능히 이 노래를 배울 자가 없더라",
+            "계 4:6~8": "보좌 앞에 수정과 같은 유리 바다가 있고 보좌 가운데와 보좌 주위에 네 생물이 있는데 앞 뒤에 눈이 가득하더라... 그들이 밤낮 쉬지 않고 이르기를 거룩하다 거룩하다 거룩하다",
+            "단 7:2": "다니엘이 진술하여 가로되 내가 밤에 이상을 보았는데 하늘의 네 바람이 큰 바다로 몰려 불더니",
+            "히 1:7": "또 천사들에 관하여는 그는 그의 천사들을 바람으로, 그의 사역자들을 불꽃으로 삼으시느니라 하셨으되",
+            "계 6:12~13": "내가 보니 여섯째 인을 떼실 때에 큰 지진이 나며 해가 총담 같이 검어지고 온 달은 피 같이 되며 하늘의 별들이 무화과나무가 대풍에 흔들려 선 과실이 떨어지는것 같이 땅에 떨어지며",
+            "창 2:7": "여호와 하나님이 흙으로 사람을 지으시고 생기를 그 코에 불어 넣으시니 사람이 생령이 된지라",
+            "요 6:63": "살리는 것은 영이니 육은 무익하니라 내가 너희에게 이른 말이 영이요 생명이라",
+            "겔 18:4": "모든 영혼이 다 내게 속한지라 아비의 영혼이 내게 속함 같이 아들의 영혼도 내게 속하였나니 범죄하는 그 영혼이 죽으리라",
+            "마 23:27~28": "화 있을찐저 외식하는 서기관들과 바리새인들이여 회칠한 무덤 같으니 겉으로는 아름답게 보이나 그 안에는 죽은 사람의 뼈와 모든 더러운 것이 가득하도다",
+            "요 5:24~29": "내가 진실로 진실로 너희에게 이르노니 내 말을 듣고 또 나 보내신 이를 믿는 자는 영생을 얻었고 심판에 이르지 아니하나니 사망에서 생명으로 옮겼느니라...",
+            "호 2:19~20": "내가 네게 장가들어 영원히 살되 의와 공변됨과 은총과 긍휼히 여김으로 네게 장가들며 진실함으로 네게 장가리니 네가 여호와를 알리라",
+            "계 19:7-9": "우리가 즐거워하고 크게 기뻐하여 그에게 영광을 돌리세 어린 양의 혼인 기약이 이르렀고 그 아내가 예비하였으니... 어린 양의 혼인 잔치에 청함을 입은 자들이 복이 있도다",
+            "계 22:16-17": "나 예수는 교회들을 위하여 내 사자를 보내어 이것들을 너희에게 증거하게 하였노라 나는 다윗의 뿌리요 자손이니 곧 광명한 새벽 별이라 하시더라 성령과 신부가 말씀하시기를 오라 하시는도다",
+            "애 5:3": "우리는 아비 없는 고아며 우리 어미는 과부 같사오니",
+            "마 24:1~2": "예수께서 성전에서 나와서 가실 때에 제자들이 성전 건물들을 가리켜 보이려고 나아오니 대답하여 가라사대 너희가 이 모든 것을 보지 못하느냐 내가 진실로 너희에게 이르노니 돌 하나도 돌 위에 남지 않고 다 무너뜨리우리라",
+            "눅 21:20~21": "너희가 예루살렘이 군대들에게 에워싸이는 것을 보거든 그 멸망이 가까운 줄을 알라 그 때에 유대에 있는 자들은 산으로 도망할찌며 성내에 있는 자들은 나갈찌며 촌에 있는 자들은 그리로 들어가지 말찌어다",
+            "렘 3:17": "그 때에 예루살렘이 여호와의 보좌라 일컬음이 되며 열방이 그리로 모이리니 곧 여호와의 이름으로 인하여 예루살렘에 모이고 다시는 그들의 악한 마음의 강퍅한대로 행치 아니할 것이며",
+            "슥 8:3": "나 여호와가 말하노라 내가 시온에 돌아왔은즉 예루살렘 가운데 거하리니 예루살렘은 진리의 성읍이라 일컬으겠고 만군의 여호와의 산은 성산이라 일컬으게 되리라",
+            "계 17:5": "그 이마에 이름이 기록되었으니 비밀이라, 큰 바벨론이라, 땅의 음녀들과 가증한 것들의 어미라 하였더라",
+            "계 18:2~4": "힘센 음성으로 외쳐 가로되 무너졌도다 무너졌도다 큰 성 바벨론이여... 또 내가 들으니 하늘로서 다른 음성이 나서 가로되 내 백성아, 거기서 나와 그의 죄에 참예하지 말고 그의 받을 재앙들을 받지 말라",
+            "마 24:7~8": "민족이 민족을, 나라가 나라를 대적하여 일어나겠고 처처에 기근과 지진이 있으리니 이 모든 것이 재난의 시작이니라",
+            "엡 6:12": "우리의 씨름은 혈과 육에 대한 것이 아니요 정사와 권세와 이 어두움의 세상 주관자들과 하늘에 있는 악의 영들에게 대함이라",
+            "계 12:11": "또 여러 형제가 어린 양의 피와 자기의 증거하는 말을 인하여 저를 이기었으니 그들은 죽기까지 자기 생명을 아끼지 아니하였도다",
+            "엡 6:17": "구원의 투구와 성령의 검 곧 하나님의 말씀을 가지라",
+            "창 37:9-11": "요셉이 다시 꿈을 꾸고 그 형들에게 고하여 가로되 내가 또 꿈을 꾼즉 해와 달과 열 한 별이 내게 절하더이다 하니라... 그 형들은 시기하되 그 아비는 그 말을 마음에 두었더라",
+            "계 13:6": "짐승이 입을 벌려 하나님을 향하여 훼방하되 그의 이름과 그의 장막 곧 하늘에 거하는 자들을 훼방하더라",
+            "계 15:5": "또 이 일 후에 내가 보니 하늘에 증거 장막의 성전이 열리며",
+            "계 21:1": "또 내가 새 하늘과 새 땅을 보니 처음 하늘과 처음 땅이 없어졌고 바다도 다시 있지 않더라",
+            "계 13:3": "그 머리 하나가 상하여 죽게 된 것 같더니 그 죽게 되었던 상처가 나으매 온 땅이 이상히 여겨 짐승을 따르고",
+            "사 1:2": "하늘이여 들으라 땅이여 귀를 기울이라 여호와께서 말씀하시기를 내가 자식을 양육하였거늘 그들이 나를 거역하였도다",
+            "마 24:29": "그 날 환난 후에 즉시 해가 어두워지며 달이 빛을 내지 아니하며 별들이 하늘에서 떨어지며 하늘의 권능들이 흔들리리라",
+            "창 32:28": "그 사람이 가로되 네 이름을 다시는 야곱이라 부를 것이 아니요 이스라엘이라 부를 것이니 이는 네가 하나님과 사람으로 더불어 겨루어 이기었음이니라",
+            "요 16:33": "이것을 너희에게 이름은 너희로 내 안에서 평안을 누리게 하려함이라 세상에서는 너희가 환난을 당하나 담대하라 내가 세상을 이기었노라 하시니라",
+            "계 2": "[요한계시록 2장] 에베소, 서머나, 버가모, 두아디라 교회에 보내는 말씀 (장 전체 성구)",
+            "계 3": "[요한계시록 3장] 사데, 빌라델비아, 라오디게아 교회에 보내는 말씀 (장 전체 성구)",
+            "계 4:1~8": "이 일 후에 내가 보니 하늘에 열린 문이 있는데... 네 생물이 각각 여섯 날개가 있고 그 안과 주위에 눈이 가득하더라 그들이 밤낮 쉬지 않고 이르기를 거룩하다 거룩하다 거룩하다 주 하나님 곧 전능하신 이여 전에도 계셨고 이제도 계시고 장차 오실 자라 하고",
+            "계 21:2": "또 내가 보매 거룩한 성 새 예루살렘이 하나님께로부터 하늘에서 내려오니 그 예비한 것이 신부가 남편을 위하여 단장한 것 같더라",
+            "계 7": "[요한계시록 7장] 인 맞은 자 십사만 사천과 흰 옷 입은 큰 무리 (장 전체 성구)",
+            "계 14": "[요한계시록 14장] 시온 산의 십사만 사천과 천사들의 기별, 땅의 추수 (장 전체 성구)",
+            "눅 11:52": "화 있을찐저 너희 율법사여 너희가 지식의 열쇠를 가져가고 너희도 들어가지 않고 또 들어가고자 하는 자도 막았느니라 하시니라",
+            "계 1:18": "곧 산 자라 내가 전에 죽었었노라 볼찌어다 이제 세세토록 살아 있어 사망과 음부의 열쇠를 가졌노니"
+        };
+
+        const getVerseText = (ref) => {
+            return bibleDB[ref] || "해당 성구의 개역한글판 텍스트가 현재 내장 데이터베이스에 없습니다. 성경책을 직접 참고해 주시기 바랍니다.";
+        };
+
+        const views = {
+            cover: document.getElementById('view-cover'),
+            test: document.getElementById('view-test'),
+            results: document.getElementById('view-results')
+        };
+        
+        const els = {
+            header: document.getElementById('app-header'),
+            progressBar: document.getElementById('progress-bar'),
+            testModeBadge: document.getElementById('test-mode-badge'),
+            progressText: document.getElementById('progress-text'),
+            totalCount: document.getElementById('total-count'),
+            questionsContainer: document.getElementById('questions-container'),
+            finishBtn: document.getElementById('finish-btn'),
+            msgBox: document.getElementById('msg-box'),
+            msgBoxText: document.getElementById('msg-box-text'),
+            
+            resultTotal: document.getElementById('result-total'),
+            resultCorrect: document.getElementById('result-correct'),
+            resultScore: document.getElementById('result-score'),
+            reviewList: document.getElementById('review-list'),
+            showOnlyFailedToggle: document.getElementById('show-only-failed-toggle'),
+            
+            confirmModal: document.getElementById('confirm-modal'),
+            confirmModalBody: document.getElementById('confirm-modal-body'),
+            confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
+            confirmOkBtn: document.getElementById('confirm-ok-btn'),
+
+            verseModal: document.getElementById('verse-modal'),
+            verseModalContent: document.getElementById('verse-modal-content'),
+            verseModalBody: document.getElementById('verse-modal-body'),
+
+            navTabVerse: document.getElementById('nav-tab-verse'),
+            navTabExam: document.getElementById('nav-tab-exam'),
+            printScoreText: document.getElementById('print-score-text')
+        };
+
+        const appState = {
+            currentMode: 'cover',
+            questions: [], 
+            results: []
+        };
+
+        const app = {
+            init() {
+                this.bindEvents();
+                this.showCover();
+            },
+
+            bindEvents() {
+                els.finishBtn.addEventListener('click', () => this.handleFinishRequest());
+
+                els.questionsContainer.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        const target = e.target;
+                        if (target && target.tagName.toLowerCase() === 'textarea') {
+                            e.preventDefault();
+                            const idx = parseInt(target.dataset.index);
+                            
+                            if (appState.currentMode === 'exam') {
+                                if (idx === appState.questions.length - 1) {
+                                    this.handleFinishRequest();
+                                } else {
+                                    const nextInput = document.getElementById(`input-${idx + 1}`);
+                                    if (nextInput) {
+                                        nextInput.focus();
+                                        nextInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    }
+                                }
+                            } else if (appState.currentMode === 'verse') {
+                                this.checkAnswer(idx);
+                            }
+                        }
+                    }
+                });
+            },
+
+            showView(viewName) {
+                Object.keys(views).forEach(v => {
+                    views[v].classList.add('hidden');
+                    views[v].classList.remove('flex');
+                });
+                views[viewName].classList.remove('hidden');
+                views[viewName].classList.add('flex');
+                els.header.classList.toggle('hidden', viewName === 'cover');
+            },
+
+            showCover() {
+                appState.currentMode = 'cover';
+                this.showView('cover');
+                window.scrollTo(0, 0);
+            },
+
+            showMessage(text) {
+                els.msgBoxText.textContent = text;
+                els.msgBox.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+                els.msgBox.classList.add('opacity-100', 'translate-y-0');
+                setTimeout(() => {
+                    els.msgBox.classList.remove('opacity-100', 'translate-y-0');
+                    els.msgBox.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+                }, 2500);
+            },
+
+            showConfirm(message, onConfirm) {
+                els.confirmModalBody.textContent = message;
+                els.confirmModal.classList.remove('hidden');
+                void els.confirmModal.offsetWidth;
+                els.confirmModal.classList.remove('opacity-0');
+                document.getElementById('confirm-modal-content').classList.remove('scale-95');
+                document.getElementById('confirm-modal-content').classList.add('scale-100');
+                
+                els.confirmOkBtn.onclick = () => {
+                    this.hideConfirm();
+                    onConfirm();
+                };
+                els.confirmCancelBtn.onclick = () => this.hideConfirm();
+            },
+
+            hideConfirm() {
+                els.confirmModal.classList.add('opacity-0');
+                document.getElementById('confirm-modal-content').classList.remove('scale-100');
+                document.getElementById('confirm-modal-content').classList.add('scale-95');
+                setTimeout(() => els.confirmModal.classList.add('hidden'), 200);
+            },
+
+            showVerseModal(index) {
+                const q = appState.questions[index];
+                if(!q || !q.refs || q.refs.length === 0) {
+                    this.showMessage("연결된 핵심 성구가 없습니다.");
+                    return;
+                }
+
+                let html = '';
+                q.refs.forEach(ref => {
+                    const text = getVerseText(ref);
+                    html += `
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <h4 class="font-black text-indigo-700 mb-2 border-b border-indigo-50 pb-2">${ref}</h4>
+                            <p class="text-slate-700 text-sm leading-relaxed">${text}</p>
+                        </div>
+                    `;
+                });
+
+                els.verseModalBody.innerHTML = html;
+                els.verseModal.classList.remove('hidden');
+                void els.verseModal.offsetWidth;
+                els.verseModal.classList.remove('opacity-0');
+                els.verseModalContent.classList.remove('scale-95');
+                els.verseModalContent.classList.add('scale-100');
+            },
+
+            hideVerseModal() {
+                els.verseModal.classList.add('opacity-0');
+                els.verseModalContent.classList.remove('scale-100');
+                els.verseModalContent.classList.add('scale-95');
+                setTimeout(() => els.verseModal.classList.add('hidden'), 200);
+            },
+
+            startMode(mode) {
+                appState.currentMode = mode;
+                appState.questions = [...quizData]; 
+                this.restartCurrentMode();
+            },
+
+            switchMode(mode) {
+                if (appState.currentMode === mode) return;
+                this.startMode(mode);
+            },
+
+            updateTabsUI() {
+                const act = "flex-1 text-center py-2 rounded-lg text-[13px] font-black bg-white text-indigo-700 shadow-sm transition-all";
+                const inact = "flex-1 text-center py-2 rounded-lg text-[13px] font-black text-indigo-100 hover:text-white hover:bg-indigo-600 transition-all";
+
+                els.navTabVerse.className = appState.currentMode === 'verse' ? act : inact;
+                els.navTabExam.className = appState.currentMode === 'exam' ? act : inact;
+            },
+
+            restartCurrentMode() {
+                appState.results = new Array(appState.questions.length).fill(null);
+                els.totalCount.textContent = appState.questions.length;
+                
+                if(appState.currentMode === 'verse') {
+                    els.testModeBadge.textContent = '문항별 암기 연습';
+                    els.testModeBadge.className = 'text-indigo-600 bg-indigo-100 px-2 py-0.5 rounded-md';
+                } else {
+                    els.testModeBadge.textContent = '시험지 모드';
+                    els.testModeBadge.className = 'text-sky-600 bg-sky-100 px-2 py-0.5 rounded-md';
+                }
+                
+                this.updateTabsUI();
+                this.renderQuestions();
+
+                if (appState.currentMode === 'exam') {
+                    appState.questions.forEach((_, idx) => {
+                        const el = document.getElementById(`input-${idx}`);
+                        if (el) el.addEventListener('input', () => this.updateProgress());
+                    });
+                }
+
+                this.updateProgress();
+                this.showView('test');
+                window.scrollTo(0, 0);
+            },
+
+            // 오직 한글과 숫자만 남기고 부호 및 영문, 공백을 철저히 제거
+            strictCompare(userText, correctText) {
+                const normalize = (s) => s.replace(/[^가-힣0-9]/g, '');
+                return normalize(userText) === normalize(correctText);
+            },
+
+            diffChars(user, correct) {
+                const norm = (s) => s.replace(/[^가-힣0-9]/g, '');
+                const u = norm(user);
+                const c = norm(correct);
+                
+                const dp = Array(u.length + 1).fill(null).map(() => Array(c.length + 1).fill(0));
+                
+                for(let i = 1; i <= u.length; i++) {
+                    for(let j = 1; j <= c.length; j++) {
+                        if(u[i-1] === c[j-1]) {
+                            dp[i][j] = dp[i-1][j-1] + 1;
+                        } else {
+                            dp[i][j] = Math.max(dp[i-1][j], dp[i][j-1]);
+                        }
+                    }
+                }
+                
+                let i = u.length, j = c.length;
+                const diff = [];
+                
+                while(i > 0 || j > 0) {
+                    if(i > 0 && j > 0 && u[i-1] === c[j-1]) {
+                        diff.unshift({ type: 'match', text: c[j-1] });
+                        i--; j--;
+                    } else if(j > 0 && (i === 0 || dp[i][j-1] >= dp[i-1][j])) {
+                        diff.unshift({ type: 'missing', text: c[j-1] });
+                        j--;
+                    } else {
+                        diff.unshift({ type: 'excess', text: u[i-1] });
+                        i--;
+                    }
+                }
+                
+                const grouped = [];
+                let current = null;
+                for (const item of diff) {
+                    if (!current || current.type !== item.type) {
+                        if (current) grouped.push(current);
+                        current = { ...item };
+                    } else {
+                        current.text += item.text;
+                    }
+                }
+                if (current) grouped.push(current);
+                
+                return grouped;
+            },
+
+            generateDiffHtml(diff) {
+                return diff.map(item => {
+                    if (item.type === 'match') {
+                        return `<span class="text-indigo-700">${item.text}</span>`;
+                    } else if (item.type === 'missing') {
+                        return `<span class="text-amber-500 bg-amber-50 border-b-2 border-dashed border-amber-400 font-black px-0.5" title="누락됨">${item.text}</span>`;
+                    } else {
+                        return `<span class="text-rose-500 bg-rose-50 line-through px-0.5" title="오타/추가됨">${item.text}</span>`;
+                    }
+                }).join('');
+            },
+
+            renderQuestions() {
+                let html = '';
+                
+                if (appState.currentMode === 'verse') {
+                    appState.questions.forEach((q, idx) => {
+                        const hasVerses = q.refs && q.refs.length > 0;
+                        html += `
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col p-4 transition-colors relative stamp-container" id="card-${idx}">
+                            <div id="stamp-box-${idx}"></div>
+                            
+                            <div class="q-grid">
+                                <!-- Left: Word & Action -->
+                                <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 flex flex-col justify-center items-center text-center relative">
+                                    <span class="absolute top-2 left-2 bg-indigo-100 text-indigo-700 w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-black">${idx + 1}</span>
+                                    <h3 class="text-xl md:text-2xl font-black text-slate-800 break-keep">${q.word}</h3>
+                                    ${hasVerses ? `
+                                        <button onclick="app.showVerseModal(${idx})" class="mt-4 text-[11px] bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-full font-bold transition flex items-center gap-1 shadow-sm">
+                                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            성구 보기
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Right: Answer Input & Feedback -->
+                                <div class="flex flex-col h-full relative">
+                                    <div class="flex justify-between items-end mb-2">
+                                        <label class="text-[11px] font-bold text-slate-500 ml-1">답안 입력</label>
+                                        <button type="button" onclick="app.togglePreview(${idx})" class="text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 px-2 py-1 rounded font-bold transition flex items-center gap-1">
+                                            <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.478 0-8.268-2.943-9.542-7z"></path></svg>
+                                            정답 미리보기
+                                        </button>
+                                    </div>
+                                    
+                                    <div id="preview-box-${idx}" class="hidden mb-2 p-3 bg-indigo-50/80 border border-indigo-100 rounded-xl text-xs text-indigo-800 leading-relaxed font-medium break-keep">
+                                        <div class="text-[10px] text-indigo-500 font-extrabold mb-1">모범 정답</div>
+                                        ${q.ans}
+                                    </div>
+
+                                    <!-- 높이를 최소 240px로 확대하여 눈의 피로 최소화 -->
+                                    <textarea id="input-${idx}" data-index="${idx}" class="w-full h-full min-h-[240px] p-3 border border-slate-300 rounded-xl text-sm leading-relaxed" placeholder="의미와 핵심 성구를 작성하세요. (모든 문장부호/기호 무시)\n작성 후 엔터(Enter)"></textarea>
+                                    
+                                    <div id="feedback-${idx}" class="hidden absolute inset-0 z-10 flex-col p-4 rounded-xl border fade-in bg-white/95 backdrop-blur-sm overflow-y-auto">
+                                        <div class="flex items-center justify-between border-b pb-2 mb-2 border-slate-200">
+                                            <div class="flex items-center gap-1.5">
+                                                <span id="feedback-icon-${idx}"></span>
+                                                <h4 class="font-bold text-sm" id="feedback-title-${idx}">결과</h4>
+                                            </div>
+                                            <button id="reset-btn-${idx}" onclick="app.resetSingleVerse(${idx})" class="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition">다시 연습</button>
+                                        </div>
+                                        <div class="text-[10px] text-slate-500 font-bold mb-1">판독 결과 (기호/공백 무시, 한글/숫자만 비교)</div>
+                                        <div id="diff-view-${idx}" class="bg-white p-2.5 rounded border border-slate-100 leading-relaxed break-all font-medium text-xs whitespace-pre-wrap"></div>
+                                        
+                                        <div class="mt-3 text-[10px] text-slate-500 font-bold mb-1">모범 정답</div>
+                                        <div class="bg-slate-50 p-2.5 rounded border border-slate-100 leading-relaxed text-xs text-slate-700">${q.ans}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button id="submit-${idx}" onclick="app.checkAnswer(${idx})" class="mt-3 w-full py-2.5 bg-indigo-50 text-indigo-600 border border-indigo-200 text-sm font-bold rounded-xl hover:bg-indigo-600 hover:text-white transition shadow-sm">
+                                정답 확인 (제출)
+                            </button>
+                        </div>
+                        `;
+                    });
+                } else if (appState.currentMode === 'exam') {
+                    // 시험지 모드는 1번부터 65번까지 비유묶음 헤더 없이 순차적으로 나열
+                    appState.questions.forEach((q, idx) => {
+                        html += `
+                            <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col relative stamp-container transition-all mb-4 fade-in" id="card-${idx}">
+                                <div id="stamp-box-${idx}"></div>
+                                <div class="flex justify-between items-center pb-2 mb-2 border-b border-slate-200">
+                                    <label class="font-extrabold text-slate-800 text-base flex items-center">
+                                        <span id="num-badge-${idx}" class="bg-slate-200 text-slate-600 text-[11px] px-2 py-0.5 rounded mr-2 font-black transition-colors">${idx + 1}</span>
+                                        ${q.word}
+                                    </label>
+                                </div>
+                                <textarea id="input-${idx}" data-index="${idx}" class="w-full p-3 border border-slate-300 rounded-lg text-sm h-20 transition-colors" placeholder="여기에 비유 단어의 의미와 핵심 성구를 빠짐없이 기술하세요."></textarea>
+                            </div>
+                        `;
+                    });
+                }
+
+                els.questionsContainer.innerHTML = html;
+            },
+
+            togglePreview(index) {
+                const previewBox = document.getElementById(`preview-box-${index}`);
+                if (previewBox) {
+                    if (previewBox.classList.contains('hidden')) {
+                        previewBox.classList.remove('hidden');
+                        previewBox.classList.add('fade-in');
+                    } else {
+                        previewBox.classList.add('hidden');
+                        previewBox.classList.remove('fade-in');
+                    }
+                }
+            },
+
+            checkAnswer(index) {
+                if (appState.results[index]) return;
+
+                const inputEl = document.getElementById(`input-${index}`);
+                if (!inputEl) return;
+                
+                const userInput = inputEl.value.trim();
+                const currentQ = appState.questions[index];
+                const correctAnswer = currentQ.ans;
+                
+                if (!userInput && appState.currentMode === 'verse') {
+                    this.showMessage("정답을 입력해주세요.");
+                    inputEl.focus();
+                    return;
+                }
+
+                const isCorrect = this.strictCompare(userInput, correctAnswer);
+                const status = isCorrect ? 'correct' : 'incorrect';
+                
+                let charDiff;
+                if (isCorrect) {
+                    charDiff = [{ type: 'match', text: correctAnswer.replace(/[^가-힣0-9]/g, '') }]; 
+                } else {
+                    charDiff = this.diffChars(userInput, correctAnswer);
+                }
+
+                appState.results[index] = {
+                    word: currentQ.word,
+                    status: status,
+                    expected: correctAnswer,
+                    actual: userInput,
+                    diff: charDiff
+                };
+
+                this.updateCardUI(index, status, charDiff);
+                this.updateProgress();
+            },
+
+            resetSingleVerse(index) {
+                appState.results[index] = null;
+
+                const inputEl = document.getElementById(`input-${index}`);
+                const feedbackArea = document.getElementById(`feedback-${index}`);
+                const submitBtn = document.getElementById(`submit-${index}`);
+                const cardEl = document.getElementById(`card-${index}`);
+                const stampBox = document.getElementById(`stamp-box-${index}`);
+                const previewBox = document.getElementById(`preview-box-${index}`);
+
+                if (inputEl) {
+                    inputEl.disabled = false;
+                    inputEl.value = '';
+                    inputEl.classList.remove('correct', 'incorrect');
+                }
+
+                if (feedbackArea) feedbackArea.classList.add('hidden');
+                if (submitBtn) submitBtn.classList.remove('hidden');
+                
+                if (previewBox) {
+                    previewBox.classList.add('hidden');
+                    previewBox.classList.remove('fade-in');
+                }
+                
+                if (cardEl) {
+                    cardEl.className = "bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col p-4 transition-colors relative stamp-container";
+                }
+                if (stampBox) stampBox.innerHTML = '';
+
+                this.updateProgress();
+                if (inputEl) inputEl.focus();
+            },
+
+            updateCardUI(index, status, diff) {
+                const inputEl = document.getElementById(`input-${index}`);
+                const feedbackArea = document.getElementById(`feedback-${index}`);
+                const iconEl = document.getElementById(`feedback-icon-${index}`);
+                const titleEl = document.getElementById(`feedback-title-${index}`);
+                const diffViewEl = document.getElementById(`diff-view-${index}`);
+                const submitBtn = document.getElementById(`submit-${index}`);
+                const cardEl = document.getElementById(`card-${index}`);
+                const stampBox = document.getElementById(`stamp-box-${index}`);
+                const numBadge = document.getElementById(`num-badge-${index}`);
+
+                if (inputEl) inputEl.disabled = true;
+                if (submitBtn) submitBtn.classList.add('hidden');
+                
+                if (feedbackArea) {
+                    feedbackArea.classList.remove('hidden');
+                    feedbackArea.classList.add('flex');
+                    diffViewEl.innerHTML = this.generateDiffHtml(diff);
+                }
+
+                // 빨간 펜 채점 UI 업데이트 (시험지용 채점 서식 반영)
+                if (stampBox) {
+                    if (status === 'correct') {
+                        stampBox.innerHTML = '<div class="indicator-box indicator-o"></div>';
+                        if (iconEl) iconEl.innerHTML = `<svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+                        if (titleEl) titleEl.innerHTML = '<span class="text-emerald-700 font-extrabold">완벽 정답</span>';
+                        if (feedbackArea) feedbackArea.className = "hidden absolute inset-0 z-10 flex-col p-4 rounded-xl border border-emerald-200 fade-in bg-emerald-50/95 backdrop-blur-sm overflow-y-auto";
+                        if (inputEl) inputEl.classList.add('correct');
+                        if (cardEl && appState.currentMode === 'verse') cardEl.classList.add('border-emerald-400', 'shadow-emerald-100');
+                        if (numBadge) numBadge.className = "bg-emerald-100 text-emerald-700 text-[11px] px-2 py-0.5 rounded mr-2 font-black transition-colors";
+                    } else {
+                        stampBox.innerHTML = '<div class="indicator-box indicator-slash">／</div>';
+                        if (iconEl) iconEl.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                        if (titleEl) titleEl.innerHTML = '<span class="text-rose-600 font-extrabold">오답</span>';
+                        if (feedbackArea) feedbackArea.className = "hidden absolute inset-0 z-10 flex-col p-4 rounded-xl border border-rose-200 fade-in bg-rose-50/95 backdrop-blur-sm overflow-y-auto";
+                        if (inputEl) inputEl.classList.add('incorrect');
+                        if (cardEl && appState.currentMode === 'verse') cardEl.classList.add('border-rose-400', 'shadow-rose-100');
+                        if (numBadge) numBadge.className = "bg-rose-100 text-rose-600 text-[11px] px-2 py-0.5 rounded mr-2 font-black transition-colors";
+                    }
+                    if (feedbackArea) {
+                        feedbackArea.classList.remove('hidden');
+                        feedbackArea.classList.add('flex');
+                    }
+                }
+            },
+
+            updateProgress() {
+                let completedCount = 0;
+                
+                if (appState.currentMode === 'exam' && appState.results.every(r => r === null)) {
+                    appState.questions.forEach((_, idx) => {
+                        const inputEl = document.getElementById(`input-${idx}`);
+                        if (inputEl && inputEl.value.trim() !== '') completedCount++;
+                    });
+                } else {
+                    completedCount = appState.results.filter(r => r !== null).length;
+                }
+                
+                const percent = (completedCount / appState.questions.length) * 100;
+                els.progressText.textContent = completedCount;
+                els.progressBar.style.width = `${percent}%`;
+            },
+
+            handleFinishRequest() {
+                let unfilledCount = 0;
+                appState.questions.forEach((_, idx) => {
+                    const inputEl = document.getElementById(`input-${idx}`);
+                    if (!appState.results[idx] && (!inputEl || inputEl.value.trim() === '')) {
+                        unfilledCount++;
+                    }
+                });
+
+                if (unfilledCount > 0) {
+                    this.showConfirm(
+                        `아직 작성되지 않은 문항이 ${unfilledCount}개 있습니다. 이대로 최종 제출하시겠습니까? (미작성은 오답 처리됩니다)`,
+                        () => this.finishTest()
+                    );
+                } else {
+                    this.finishTest();
+                }
+            },
+
+            finishTest() {
+                appState.questions.forEach((q, idx) => {
+                    if (!appState.results[idx]) {
+                        const inputEl = document.getElementById(`input-${idx}`);
+                        if (inputEl && inputEl.value.trim() !== '') {
+                            this.checkAnswer(idx);
+                        } else {
+                            const charDiff = this.diffChars('', q.ans);
+                            appState.results[idx] = {
+                                word: q.word,
+                                status: 'incorrect',
+                                expected: q.ans,
+                                actual: '',
+                                diff: charDiff
+                            };
+                            
+                            if (inputEl) {
+                                inputEl.disabled = true;
+                                inputEl.value = "미작성";
+                                inputEl.classList.add('text-rose-400', 'italic', 'incorrect');
+                            }
+                            
+                            const stampBox = document.getElementById(`stamp-box-${idx}`);
+                            if (stampBox) stampBox.innerHTML = '<div class="indicator-box indicator-slash">／</div>';
+                        }
+                    }
+                });
+                
+                this.updateProgress();
+                this.showMessage("채점이 모두 완료되었습니다.");
+                setTimeout(() => this.showResults(), 600);
+            },
+
+            showResults() {
+                els.progressBar.style.width = '100%';
+                els.showOnlyFailedToggle.checked = false; 
+                this.updateTabsUI();
+                
+                let correctCount = 0;
+                appState.results.forEach((res) => {
+                    if (res && res.status === 'correct') correctCount++;
+                });
+
+                const totalCount = appState.questions.length;
+                const wrongCount = totalCount - correctCount;
+                const finalScore = 100 - wrongCount; // 100점 만점 기준 감점
+
+                if (els.resultScore) els.resultScore.textContent = finalScore;
+                if (els.printScoreText) els.printScoreText.textContent = finalScore;
+                els.resultCorrect.textContent = correctCount;
+                els.resultTotal.textContent = totalCount;
+                
+                this.renderReviewItems(false); 
+                this.showView('results');
+                window.scrollTo(0, 0);
+            },
+
+            renderReviewItems(showOnlyFailed) {
+                let html = '';
+                appState.results.forEach((res, idx) => {
+                    if (!res) return;
+                    if (showOnlyFailed && res.status === 'correct') return; 
+
+                    const isCorrect = res.status === 'correct';
+                    const statusText = isCorrect ? '정답' : '오답';
+                    const statusClass = isCorrect ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-600 bg-rose-50 border-rose-200';
+                    const printMark = isCorrect ? '<span class="text-rose-500 font-black mr-1">◯</span>' : '<span class="text-rose-500 font-black mr-1">/</span>';
+
+                    html += `
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3 relative stamp-container">
+                            <div class="flex justify-between items-start border-b border-slate-100 pb-3">
+                                <h4 class="font-black text-slate-800 text-lg flex items-center gap-2">
+                                    <span class="bg-slate-100 text-slate-500 w-6 h-6 rounded flex items-center justify-center text-xs font-bold no-print">${idx + 1}</span>
+                                    <span class="hidden print:inline-block">${printMark} ${idx + 1}.</span>
+                                    ${res.word}
+                                </h4>
+                                <span class="text-xs px-2.5 py-1 rounded border font-bold ${statusClass} no-print">${statusText}</span>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-1">
+                                <div>
+                                    <div class="text-[11px] text-indigo-500 font-bold mb-1.5 flex items-center gap-1 no-print"><div class="w-1.5 h-1.5 rounded-full bg-indigo-500"></div> 모범 정답</div>
+                                    <div class="text-xs bg-indigo-50/50 p-3 rounded-lg border border-indigo-100 leading-relaxed text-slate-700 print:bg-white print:border-none print:p-0">${res.expected}</div>
+                                </div>
+                                <div class="print:mt-2">
+                                    <div class="text-[11px] text-rose-500 font-bold mb-1.5 flex items-center gap-1 no-print"><div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div> 작성한 답안</div>
+                                    <div class="text-xs bg-slate-50 p-3 rounded-lg border border-slate-200 leading-relaxed break-all whitespace-pre-wrap print:bg-white print:border-none print:p-0">${this.generateDiffHtml(res.diff)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                if (html === '') html = `<div class="text-center py-10 bg-slate-50 rounded-xl text-slate-500 text-sm font-bold border border-slate-200 no-print">오답 문항이 없습니다. 완벽합니다! 🎉</div>`;
+                els.reviewList.innerHTML = html;
+            },
+
+            toggleResultFilter() {
+                this.renderReviewItems(els.showOnlyFailedToggle.checked);
+            }
+        };
+
+        window.onload = function () {
+            app.init();
+        }
+    </script>
+</body>
+</html>
